@@ -31,10 +31,6 @@ linters:
       - linters:
           - paralleltest
         text: does not use range value in test Run
-      - linters:
-          - unparam
-        path: internal/api/accounts.go
-        text: registerAccount - result 0 .* is never used
     paths:
       - third_party$
       - builtin$

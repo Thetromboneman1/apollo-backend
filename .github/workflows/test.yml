@@ -39,7 +39,7 @@ jobs:
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: 1.24.x
+          go-version: 1.26.7
           cache: true
 
       - name: Test upstream synchronization states
@@ -67,3 +67,18 @@ jobs:
 
       - name: Validate Dockerfile
         run: docker build --check .
+
+      - name: Shell syntax
+        run: bash -n scripts/*.sh
+
+      - name: Compose contract
+        shell: bash
+        run: |
+          env_file="$RUNNER_TEMP/apollo.env"
+          sed \
+            -e 's#sha256:REPLACE_WITH_64_HEX_DIGEST#sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#' \
+            -e 's#REPLACE_WITH_A_RANDOM_DATABASE_PASSWORD_OF_AT_LEAST_32_CHARACTERS#bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb#' \
+            -e 's#REPLACE_WITH_A_RANDOM_SECRET_OF_AT_LEAST_32_CHARACTERS#cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc#' \
+            .env.docker.example > "$env_file"
+          chmod 600 "$env_file"
+          scripts/validate-deployment.sh --env-file "$env_file" --config-only
